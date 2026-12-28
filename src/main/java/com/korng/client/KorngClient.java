@@ -1,5 +1,6 @@
 package com.korng.client;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -143,7 +144,7 @@ public final class KorngClient implements ClientModInitializer {
             draw(graphics, "ARMOR", tx, ty, 0xFF9AA7BD);
             int armor = 0;
             if (MC.player != null) {
-                for (var stack : MC.player.getArmorSlots()) {
+                for (var stack : MC.player.getArmorSlots() {
                     if (!stack.isEmpty()) armor++;
                 }
             }
@@ -329,7 +330,7 @@ public final class KorngClient implements ClientModInitializer {
             super.render(graphics, mouseX, mouseY, delta);
         }
 
-        @Override
+                @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (button == 0 && mouseX >= hudX && mouseX <= hudX + 174 && mouseY >= hudY && mouseY <= hudY + hudHeight()) {
                 dragging = true;
@@ -350,20 +351,44 @@ public final class KorngClient implements ClientModInitializer {
             return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
 
-        @Override
-        public boolean mouseReleased(double mouseX, double mouseY, int button) {
-            if (button == 0 && dragging) {
-                dragging = false;
-                saveConfig();
-                return true;
-            }
-            return super.mouseReleased(mouseX, mouseY, button);
-        }
+@Override
+public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+    int button = event.button();
 
-        @Override
-        public void onClose() {
-            saveConfig();
-            super.onClose();
-        }
+    if (button == 0 && mouseX >= hudX && mouseX <= hudX + 174
+            && mouseY >= hudY && mouseY <= hudY + 100) {
+        dragging = true;
+        dragOffsetX = mouseX - hudX;
+        dragOffsetY = mouseY - hudY;
+        return true;
     }
+
+    return super.mouseClicked(event, doubleClick);
+}
+
+@Override
+public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+
+    if (dragging && event.button() == 0) {
+        hudX = Math.max(0, Math.min(width - 174, (int) (mouseX - dragOffsetX)));
+        hudY = Math.max(48, Math.min(height - 100, (int) (mouseY - dragOffsetY)));
+        return true;
+    }
+
+    return super.mouseDragged(event, dragX, dragY);
+}
+
+@Override
+public boolean mouseReleased(MouseButtonEvent event) {
+    if (event.button() == 0 && dragging) {
+        dragging = false;
+        saveConfig();
+        return true;
+    }
+
+    return super.mouseReleased(event);
 }
